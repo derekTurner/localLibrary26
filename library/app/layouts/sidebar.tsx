@@ -79,6 +79,54 @@ export default function SidebarLayout() {
                           Create Book
                         </NavLink>
                       </li>
+                      <li>
+                        <NavLink
+                          to="/create-author"
+                          className={({ isActive, isPending }) =>
+                            [
+                              "nav-link",
+                              isActive && "active",
+                              isPending && "pending",
+                            ]
+                              .filter(Boolean)
+                              .join(" ")
+                          }
+                        >
+                          Create Author
+                        </NavLink>
+                      </li>
+                      <li>
+                        <NavLink
+                          to="/create-genre"
+                          className={({ isActive, isPending }) =>
+                            [
+                              "nav-link",
+                              isActive && "active",
+                              isPending && "pending",
+                            ]
+                              .filter(Boolean)
+                              .join(" ")
+                          }
+                        >
+                          Create Genre
+                        </NavLink>
+                      </li>
+                      <li>
+                        <NavLink
+                          to="/create-book-instance"
+                          className={({ isActive, isPending }) =>
+                            [
+                              "nav-link",
+                              isActive && "active",
+                              isPending && "pending",
+                            ]
+                              .filter(Boolean)
+                              .join(" ")
+                          }
+                        >
+                          Create Book Instance
+                        </NavLink>
+                      </li>
                     </ul>
                   </nav>
                 </div>

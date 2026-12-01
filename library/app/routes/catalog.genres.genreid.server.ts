@@ -15,6 +15,11 @@ export interface GenreDetails {
   }>;
 }
 
+export interface GenreUpdateDetails {
+  _id: string;
+  name: string;
+}
+
 export async function loadGenreDetails(
   genreId: string,
 ): Promise<GenreDetails | null> {
@@ -49,5 +54,31 @@ export async function loadGenreDetails(
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error("loadGenreDetails error:", errorMessage, error);
     throw new Error(`Failed to load genre details: ${errorMessage}`);
+  }
+}
+
+export async function loadGenreForUpdate(
+  genreId: string,
+): Promise<GenreUpdateDetails | null> {
+  try {
+    if (!isObjectIdOrHexString(genreId)) {
+      return null;
+    }
+
+    await connectDB();
+    const genre = await Genre.findById(genreId).exec();
+
+    if (!genre) {
+      return null;
+    }
+
+    return {
+      _id: genre._id.toString(),
+      name: genre.name,
+    };
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("loadGenreForUpdate error:", errorMessage, error);
+    throw new Error(`Failed to load genre for update: ${errorMessage}`);
   }
 }

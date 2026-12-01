@@ -58,6 +58,13 @@ export default function BookInstanceDetailsPage({
             <dd>{instance.due_back_formatted}</dd>
           </dl>
 
+          <Link
+            to={`/catalog/instances/${instance._id}/update`}
+            className="btn btn-primary mb-3"
+          >
+            Update Book Instance Details
+          </Link>
+
           <Link to="/instances" className="btn btn-secondary">
             Back to book instances
           </Link>

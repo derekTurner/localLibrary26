@@ -28,6 +28,15 @@ export interface BookDetails {
   }>;
 }
 
+export interface BookUpdateDetails {
+  _id: string;
+  title: string;
+  summary: string;
+  isbn: string;
+  authorIds: string[];
+  genreIds: string[];
+}
+
 export async function loadBookDetails(
   bookId: string,
 ): Promise<BookDetails | null> {
@@ -83,5 +92,35 @@ export async function loadBookDetails(
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error("loadBookDetails error:", errorMessage, error);
     throw new Error(`Failed to load book details: ${errorMessage}`);
+  }
+}
+
+export async function loadBookForUpdate(
+  bookId: string,
+): Promise<BookUpdateDetails | null> {
+  try {
+    if (!isObjectIdOrHexString(bookId)) {
+      return null;
+    }
+
+    await connectDB();
+    const book = await Book.findById(bookId).exec();
+
+    if (!book) {
+      return null;
+    }
+
+    return {
+      _id: book._id.toString(),
+      title: book.title,
+      summary: book.summary,
+      isbn: book.isbn,
+      authorIds: book.author.map((author) => author.toString()),
+      genreIds: book.genre.map((genre) => genre.toString()),
+    };
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("loadBookForUpdate error:", errorMessage, error);
+    throw new Error(`Failed to load book for update: ${errorMessage}`);
   }
 }

@@ -1,13 +1,12 @@
 import { Schema, model } from 'mongoose';
-import type { Date } from 'mongoose';
 import { DateTime } from 'luxon';
 
 export interface IAuthor extends Document {
   _id: string;
   first_name: string;
   family_name: string;
-  date_of_birth: Date;
-  date_of_death: Date;
+  date_of_birth?: globalThis.Date;
+  date_of_death?: globalThis.Date | null;
   name: string;
   date_of_birth_formatted: string;
   date_of_death_formatted: string;
@@ -23,7 +22,7 @@ const AuthorSchema = new Schema(
     first_name: {type: String, required: true, max: 100},
     family_name: {type: String, required: true, max: 100},
     date_of_birth: {type: Date},
-    date_of_death: {type: Date || null},
+    date_of_death: {type: Date, default: null},
     
   }
 );
@@ -60,7 +59,10 @@ AuthorSchema
 .virtual('lifespan')
 .get(function () {
   if(this.date_of_death != null){
-  return "lifespan:" + (this.date_of_death.getFullYear() - this.date_of_birth!.getFullYear()).toString() + " years";
+  if (!this.date_of_birth) {
+    return "lifespan: unknown";
+  }
+  return "lifespan:" + (this.date_of_death.getFullYear() - this.date_of_birth.getFullYear()).toString() + " years";
   } else {
     return "living"; 
   }

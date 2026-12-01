@@ -40,6 +40,13 @@ export default function GenreDetailsPage({
 
       <div className="card" style={{ maxWidth: "60em", margin: "0 auto" }}>
         <div className="card-body">
+          <Link
+            to={`/catalog/genres/${genre._id}/update`}
+            className="btn btn-primary mb-3"
+          >
+            Update Genre Details
+          </Link>
+
           <h2>Books</h2>
           {genre.books.length > 0 ? (
             <ul className="list-group">

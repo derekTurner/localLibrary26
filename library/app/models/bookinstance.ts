@@ -1,5 +1,4 @@
 import { Schema, model } from 'mongoose';
-import type { Date } from 'mongoose';
 import { DateTime } from 'luxon';
 
 export interface IBookInstance{
@@ -7,7 +6,7 @@ export interface IBookInstance{
   book:string,
   imprint:string,
   status:string,
-  due_back: Date,
+  due_back: globalThis.Date,
   due_back_formatted: string,
   url: string
 }

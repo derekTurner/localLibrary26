@@ -18,6 +18,14 @@ export interface AuthorDetails {
   }>;
 }
 
+export interface AuthorUpdateDetails {
+  _id: string;
+  first_name: string;
+  family_name: string;
+  date_of_birth: string;
+  date_of_death: string;
+}
+
 export async function loadAuthorDetails(
   authorId: string,
 ): Promise<AuthorDetails | null> {
@@ -59,5 +67,34 @@ export async function loadAuthorDetails(
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error("loadAuthorDetails error:", errorMessage, error);
     throw new Error(`Failed to load author details: ${errorMessage}`);
+  }
+}
+
+export async function loadAuthorForUpdate(
+  authorId: string,
+): Promise<AuthorUpdateDetails | null> {
+  try {
+    if (!isObjectIdOrHexString(authorId)) {
+      return null;
+    }
+
+    await connectDB();
+    const author = await Author.findById(authorId).exec();
+
+    if (!author) {
+      return null;
+    }
+
+    return {
+      _id: author._id.toString(),
+      first_name: author.first_name,
+      family_name: author.family_name,
+      date_of_birth: author.date_of_birth?.toISOString().slice(0, 10) || "",
+      date_of_death: author.date_of_death?.toISOString().slice(0, 10) || "",
+    };
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("loadAuthorForUpdate error:", errorMessage, error);
+    throw new Error(`Failed to load author for update: ${errorMessage}`);
   }
 }

@@ -1,4 +1,4 @@
-import { type MetaFunction } from "react-router";
+import { type MetaFunction, Link } from "react-router";
 import type { Route } from "./+types/catalog.books.$bookid";
 import {
   loadBookDetails,
@@ -59,6 +59,13 @@ export default function BookDetailsPage({
             <dt>Summary</dt>
             <dd>{book.summary}</dd>
           </dl>
+
+          <Link
+            to={`/catalog/books/${book._id}/update`}
+            className="btn btn-primary mb-3"
+          >
+            Update Book Details
+          </Link>
 
           <h2>Copies</h2>
           {book.instances.length > 0 ? (

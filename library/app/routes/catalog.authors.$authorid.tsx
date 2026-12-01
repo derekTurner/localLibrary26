@@ -1,5 +1,6 @@
-import { type MetaFunction, Link } from "react-router";
+import { type MetaFunction, Form, Link, redirect, useActionData } from "react-router";
 import type { Route } from "./+types/catalog.authors.$authorid";
+import { deleteAuthor } from "../forms/deleteAuthor";
 import {
   loadAuthorDetails,
   type AuthorDetails,
@@ -27,10 +28,34 @@ export async function loader({
   return { author };
 }
 
+export async function action({ params }: Route.ActionArgs) {
+  try {
+    const result = await deleteAuthor(params.authorid);
+    if (result === "has-books") {
+      return {
+        error:
+          "This author can't be deleted until all of their books are deleted.",
+      };
+    }
+    if (result === "not-found") {
+      throw new Response("Author not found", { status: 404 });
+    }
+    return redirect("/authors");
+  } catch (error) {
+    if (error instanceof Response) {
+      throw error;
+    }
+
+    console.error("Delete author action error:", error);
+    throw new Response("Failed to delete author", { status: 500 });
+  }
+}
+
 export default function AuthorDetailsPage({
   loaderData,
 }: Route.ComponentProps) {
   const { author } = loaderData;
+  const actionData = useActionData<typeof action>();
 
   return (
     <div>
@@ -40,6 +65,12 @@ export default function AuthorDetailsPage({
 
       <div className="card" style={{ maxWidth: "60em", margin: "0 auto" }}>
         <div className="card-body">
+          {actionData?.error && (
+            <div className="alert alert-danger" role="alert">
+              {actionData.error}
+            </div>
+          )}
+
           <dl>
             <dt>Born</dt>
             <dd>{author.date_of_birth_formatted || "Unknown"}</dd>
@@ -50,6 +81,27 @@ export default function AuthorDetailsPage({
             <dt>Lifespan</dt>
             <dd>{author.lifespan}</dd>
           </dl>
+
+          <Link
+            to={`/catalog/authors/${author._id}/update`}
+            className="btn btn-primary"
+          >
+            Update Author Details
+          </Link>
+
+          <Form
+            method="post"
+            className="d-inline"
+            onSubmit={(event) => {
+              if (!window.confirm("Delete this author? This cannot be undone.")) {
+                event.preventDefault();
+              }
+            }}
+          >
+            <button type="submit" className="btn btn-danger ms-2">
+              Delete Author
+            </button>
+          </Form>
 
           <h2>Books</h2>
           {author.books.length > 0 ? (
